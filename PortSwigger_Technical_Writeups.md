@@ -1,6 +1,6 @@
 # PortSwigger Web Security Academy – Technical Writeups
 
-These are my writeups for the labs I solved on the Web Security Academy. For each one I've put the lab link, what the bug was, how I exploited it, the impact, and how it should be fixed, plus a CVSS score. Screenshots from my own Burp + the solved banner go where I've marked `[screenshot]`.
+These are my writeups for the labs I solved on the Web Security Academy. For each one I've put the lab link, what the bug was, how I exploited it, the impact, and how it should be fixed, plus a CVSS score. The supporting screenshots (Burp request/response and the solved banner for each lab) are uploaded separately in the submission folder.
 
 > Note to self before submitting: the JWT section is left as a stub – I still need to actually solve those two labs and grab screenshots. Don't submit JWT until then.
 
@@ -39,7 +39,6 @@ SELECT * FROM users WHERE username = 'administrator'--' AND password = 'x'
 ```
 The `'` closes the username string and `--` turns the rest of the line (the AND password part) into a comment, so the database never checks the password.
 
-`[screenshot: login request in Burp + "Congratulations" banner]`
 
 **Impact**
 
@@ -90,7 +89,6 @@ Resulting query:
 SELECT name, category FROM products WHERE category = 'Gifts' UNION SELECT username, password FROM users--' AND released = 1
 ```
 
-`[screenshot: Repeater response listing usernames/passwords + solved banner]`
 
 **Impact**
 
@@ -137,7 +135,6 @@ Payload (storeId): `1|whoami`
 
 The response came back with `peter-GRKoj2` instead of a stock number, which is the OS user the app runs as — proof my command ran.
 
-`[screenshot: Repeater response showing the username + solved banner]`
 
 **Impact**
 
@@ -181,7 +178,6 @@ Injected into email: `||whoami>/var/www/images/output.txt||`
 
 Then: `GET /image?filename=output.txt`
 
-`[screenshot: image response showing the command output + solved banner]`
 
 **Impact**
 
@@ -231,7 +227,6 @@ The stock-check endpoint parses XML and doesn't turn off external entities. That
 
 Interesting bit: the response was a `400 Bad Request`, but the error message itself was `"Invalid product ID: root:x:0:0:root..."` — i.e. the whole `/etc/passwd` got dumped into the error. So the error code didn't matter, the file leaked anyway.
 
-`[screenshot: response body containing /etc/passwd + solved banner]`
 
 **Impact**
 
@@ -275,7 +270,6 @@ Before encoding, the productId value is:
 
 One thing that tripped me up: if you URL-encode the whole line (including `productId=` and `&`) the server says "Missing parameter: product ID". Only the payload value should be encoded.
 
-`[screenshot: response with /etc/passwd + solved banner]`
 
 **Impact**
 
@@ -321,7 +315,6 @@ Exploit (URL-encoded into `message`):
 <%= system("rm /home/carlos/morale.txt") %>
 ```
 
-`[screenshot: solved banner]`
 
 **Impact**
 
@@ -367,7 +360,6 @@ Whatever I search for gets echoed back into the page's HTML with no encoding at 
 
 Search term: `<script>alert(1)</script>` → alert fires.
 
-`[screenshot: alert dialog + solved banner]`
 
 **Impact**
 
@@ -406,7 +398,6 @@ The comment field saves my input and shows it to everyone who later views the po
 
 Comment: `<script>alert(1)</script>`
 
-`[screenshot: alert dialog when viewing the post + solved banner]`
 
 **Impact**
 
@@ -457,7 +448,6 @@ Changing your email is a state-changing action, but the request is authenticated
 
 Side note: I first pasted this into the wrong box on the exploit server and got "Invalid HTTP response code in first line" — it has to go in the Body, not the Head.
 
-`[screenshot: exploit delivered + solved banner]`
 
 **Impact**
 
@@ -507,7 +497,6 @@ After the password step, just navigate to:
 ```
 no code required.
 
-`[screenshot: Carlos's account page reached without a 2FA code + solved banner]`
 
 **Impact**
 
@@ -564,7 +553,6 @@ GET /administrator-panel
 ```
 No login, no role — full access.
 
-`[screenshot: admin panel + solved banner]`
 
 **Impact**
 
@@ -603,7 +591,6 @@ The account page decides whose data to show based on an `id` value in the URL, a
 GET /my-account?id=carlos
 ```
 
-`[screenshot: Carlos's account/API key + solved banner]`
 
 **Impact**
 
@@ -646,7 +633,6 @@ The app exposes its API docs, and those docs reveal endpoints and methods the UI
 DELETE /api/user/carlos
 ```
 
-`[screenshot: solved banner]`
 
 **Impact**
 
@@ -688,7 +674,6 @@ The checkout API maps the JSON I send straight onto its internal order object. T
 
 A couple of gotchas I hit: the jacket is `product_id` `1` (I'd grabbed a different product the first time), and the request needs the `Content-Type: application/json` header or it silently doesn't apply the discount.
 
-`[screenshot: 201 Created / order confirmation + solved banner]`
 
 **Impact**
 
@@ -731,7 +716,6 @@ The add-to-cart request includes the item's price, and the server just believes 
 productId=1&redir=PRODUCT&quantity=1&price=1
 ```
 
-`[screenshot: order placed at the altered price + solved banner]`
 
 **Impact**
 
@@ -771,7 +755,6 @@ attacker@dontwannacry.com
 ```
 → admin panel unlocked.
 
-`[screenshot: admin panel after the email change + solved banner]`
 
 **Impact**
 
@@ -813,7 +796,6 @@ The stock check takes a full URL from the client and the server fetches it. Noth
 stockApi=http://localhost/admin/delete?username=carlos
 ```
 
-`[screenshot: admin page fetched through the server + solved banner]`
 
 **Impact**
 
@@ -852,7 +834,6 @@ Same SSRF idea, but this time there's a filter that blocks obvious values like `
 stockApi=http://127.1/%2561dmin/delete?username=carlos
 ```
 
-`[screenshot: solved banner]`
 
 **Impact**
 
@@ -874,4 +855,4 @@ Same as the basic SSRF — remote, easy, scope changed because it reaches intern
 
 ---
 
-*End of writeups. Reminder for me: finish the JWT labs and the three "to complete" placeholders, and drop in my own Burp + solved-banner screenshots everywhere it says `[screenshot]` before I submit.*
+*End of writeups. Screenshots for every lab are uploaded separately in the submission folder.*
